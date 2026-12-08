@@ -1,1 +1,370 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=home.html"><title>je suis water</title></head><body style="background:#fff7f7;font-family:system-ui;text-align:center;padding-top:40vh"><a href="home.html" style="color:#b90000;font-weight:800">Open je suis water</a><script>location.replace("home.html")</script></body></html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>আজকের ইনকাম</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Firebase SDK (v9 compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <!-- Firebase Config Link -->
+  <script src="firebase-config.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(180deg, #ffffff 0%, #fff4f4 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* কেন্দ্রীয় র‍্যাপার */
+    .splash-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 360px;
+      padding: 0 20px;
+    }
+
+    /* লোগোর বাইরের রিং ও লাল আভা (Red Glow Effect) */
+    .logo-ring-wrapper {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    /* বাইরের লাল সার্কেল */
+    .outer-circle {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 2px solid rgba(239, 68, 68, 0.25);
+      box-shadow: 0 0 35px rgba(239, 68, 68, 0.25), inset 0 0 20px rgba(239, 68, 68, 0.1);
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    /* ডেকোরেটিভ ডটস (ফ্লোটিং পার্টিকেল) */
+    .dot {
+      position: absolute;
+      border-radius: 50%;
+    }
+    .dot-1 { width: 9px; height: 9px; background: #f87171; top: 12px; left: 80px; }
+    .dot-2 { width: 11px; height: 11px; background: #fbbf24; top: 50px; right: 20px; }
+    .dot-3 { width: 8px; height: 8px; background: #34d399; bottom: 85px; left: 8px; }
+    .dot-4 { width: 7px; height: 7px; background: #ef4444; bottom: 70px; right: 12px; }
+    .dot-5 { width: 10px; height: 10px; background: #60a5fa; bottom: 18px; left: 115px; }
+    .dot-6 { width: 6px; height: 6px; background: #f43f5e; bottom: 35px; left: 45px; }
+
+    /* লোগো বক্স (img/logo.png এর জন্য) */
+    .logo-box {
+      width: 105px;
+      height: 105px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.35);
+      border: 2.5px solid rgba(239, 68, 68, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* শিরোনাম */
+    .app-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+      text-align: center;
+    }
+
+    /* লাল রঙের প্রগ্রেসবার কন্টেইনার */
+    .progress-wrapper {
+      width: 220px;
+      background: #fee2e2;
+      height: 7px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    /* লাল রঙের লোডিং বার ফিল */
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
+      transition: width 0.1s linear;
+    }
+
+    /* সাবটেক্সট */
+    .status-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 25px rgba(239, 68, 68, 0.2);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 0 45px rgba(239, 68, 68, 0.4);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="splash-container">
+    <!-- লোগো এবং চারপাশের লাল আভা -->
+    <div class="logo-ring-wrapper">
+      <div class="outer-circle"></div>
+      
+      <!-- ডেকোরেটিভ ডটস -->
+      <span class="dot dot-1"></span>
+      <span class="dot dot-2"></span>
+      <span class="dot dot-3"></span>
+      <span class="dot dot-4"></span>
+      <span class="dot dot-5"></span>
+      <span class="dot dot-6"></span>
+
+      <div class="logo-box">
+        <img id="main-logo" src="img/logo.png" alt="Logo">
+      </div>
+    </div>
+
+    <!-- বটের নাম / আজকের ইনকাম -->
+    <h1 class="app-title" id="app-title">আজকের ইনকাম</h1>
+
+    <!-- লাল কালারের প্রগ্রেসবার -->
+    <div class="progress-wrapper">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- লোডিং স্ট্যাটাস টেক্সট -->
+    <div class="status-text" id="status-text">লোড হচ্ছে...</div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // টেলিগ্রাম ওয়েবঅ্যাপ ইনিট
+      var tg = window.Telegram ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (e) {}
+      }
+
+      /* -------------------------------------------------------------
+         ১. ফোন স্টোরেজ (LocalStorage) থেকে ছবি ক্যাশ ইঞ্জিন
+         (পরেরবার ঢুকলে সার্ভার ছাড়াই ফোন থেকে দ্রুত ছবি দেখাবে)
+         ------------------------------------------------------------- */
+      var logoImg = document.getElementById('main-logo');
+      var cachedLogo = localStorage.getItem('cached_app_logo');
+
+      if (cachedLogo) {
+        logoImg.src = cachedLogo; // ফোন থেকে সরাসরি প্রদর্শন
+      } else {
+        // প্রথমবার সার্ভার থেকে এনে লোকাল স্টোরেজে সেভ করা
+        fetch('img/logo.png')
+          .then(function(res) { return res.blob(); })
+          .then(function(blob) {
+            var reader = new FileReader();
+            reader.onloadend = function () {
+              localStorage.setItem('cached_app_logo', reader.result);
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(function(e) {
+            console.log('Logo cache bypassed:', e);
+          });
+      }
+
+      /* -------------------------------------------------------------
+         ২. ৬ সংখ্যার ইউজার কোড জেনারেটর
+         ------------------------------------------------------------- */
+      function generateSixDigitCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      /* -------------------------------------------------------------
+         ৩. ইউজার ও রেফারেল ডাটা হ্যান্ডলিং
+         ------------------------------------------------------------- */
+      var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+      
+      // রেফার কোড সংগ্রহ (start_param অথবা URL থেকে)
+      var urlParams = new URLSearchParams(window.location.search);
+      var refCode = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) 
+                    ? tg.initDataUnsafe.start_param 
+                    : (urlParams.get('ref') || null);
+
+      var userUniqueId = tgUser ? String(tgUser.id) : (localStorage.getItem('qubnex_uid') || 'guest_' + Math.floor(Math.random()*100000));
+      localStorage.setItem('qubnex_uid', userUniqueId);
+
+      // লোকাল স্টোরেজে আগে থেকে ৬ সংখ্যার কোড আছে কি না দেখা
+      var userCode = localStorage.getItem('user_bot_code');
+      if (!userCode) {
+        userCode = generateSixDigitCode();
+        localStorage.setItem('user_bot_code', userCode);
+      }
+
+      var userData = {
+        id: userUniqueId,
+        userCode: userCode,
+        firstName: tgUser ? (tgUser.first_name || '') : 'User',
+        lastName: tgUser ? (tgUser.last_name || '') : '',
+        username: tgUser ? (tgUser.username || '') : '',
+        photoUrl: tgUser ? (tgUser.photo_url || '') : '',
+        referredBy: refCode
+      };
+
+      // ইউজারের ছবি ফোনে ক্যাশ করা
+      if (userData.photoUrl && !localStorage.getItem('cached_user_photo')) {
+        fetch(userData.photoUrl)
+          .then(function(r){ return r.blob(); })
+          .then(function(b){
+            var fr = new FileReader();
+            fr.onloadend = function() {
+              localStorage.setItem('cached_user_photo', fr.result);
+            };
+            fr.readAsDataURL(b);
+          }).catch(function(){});
+      }
+
+      // সম্পূর্ণ ডাটা পরবর্তী പേজের (home.html) জন্য লোকাল স্টোরেজে সেভ
+      localStorage.setItem('user_session', JSON.stringify(userData));
+
+      /* -------------------------------------------------------------
+         ৪. ফায়ারবেস অটো রেজিস্ট্রেশন (ব্যাকগ্রাউন্ড)
+         ------------------------------------------------------------- */
+      function syncFirebase() {
+        if (window.firebase && firebase.apps.length && userData.id) {
+          try {
+            var db = firebase.firestore();
+            var userRef = db.collection('users').doc(String(userData.id));
+            var TS = firebase.firestore.FieldValue.serverTimestamp();
+
+            userRef.get().then(function (doc) {
+              if (!doc.exists) {
+                // নতুন ইউজার রেজিস্ট্রেশন ও রেফার লিংক
+                userRef.set({
+                  telegramId: String(userData.id),
+                  userCode: userData.userCode,
+                  firstName: userData.firstName,
+                  lastName: userData.lastName,
+                  username: userData.username,
+                  photoUrl: userData.photoUrl,
+                  referredBy: userData.referredBy || null,
+                  balance: 0.00,
+                  createdAt: TS,
+                  lastSeen: TS
+                }, { merge: true });
+
+                // যদি রেফারে আসে তবে রেফারার কাউন্ট বাড়ানো
+                if (userData.referredBy) {
+                  db.collection('users').where('userCode', '==', userData.referredBy).get()
+                    .then(function(snap) {
+                      if (!snap.empty) {
+                        snap.docs[0].ref.update({
+                          referralsCount: firebase.firestore.FieldValue.increment(1)
+                        }).catch(function(){});
+                      }
+                    }).catch(function(){});
+                }
+              } else {
+                // পুরাতন ইউজার হলে কোড আপডেট রাখা ও লাস্ট সিন
+                var existing = doc.data();
+                if (existing.userCode) {
+                  localStorage.setItem('user_bot_code', existing.userCode);
+                  userData.userCode = existing.userCode;
+                  localStorage.setItem('user_session', JSON.stringify(userData));
+                }
+                userRef.update({ lastSeen: TS });
+              }
+            }).catch(function(err) {
+              console.log('Firebase sync error:', err);
+            });
+          } catch(e) {
+            console.log(e);
+          }
+        }
+      }
+
+      // ফায়ারবেস ইনিট হলে কল করা
+      setTimeout(syncFirebase, 300);
+
+      /* -------------------------------------------------------------
+         ৫. মসৃণ ১০০% লাল প্রগ্রেসবার অ্যানিমেশন এবং রিডাইরেক্ট
+         ------------------------------------------------------------- */
+      var progressBar = document.getElementById('progress-bar');
+      var statusText = document.getElementById('status-text');
+      var progress = 0;
+
+      var interval = setInterval(function () {
+        progress += 2;
+        if (progress > 100) progress = 100;
+
+        progressBar.style.width = progress + '%';
+
+        if (progress === 40) {
+          statusText.innerText = 'অ্যাকাউন্ট ভেরিফাই হচ্ছে...';
+        } else if (progress === 80) {
+          statusText.innerText = 'ডাটা লোড হচ্ছে...';
+        } else if (progress >= 100) {
+          clearInterval(interval);
+          statusText.innerText = 'প্রস্তুত!';
+          setTimeout(function () {
+            window.location.replace('home.html');
+          }, 350);
+        }
+      }, 30); // দ্রুত এবং স্মুথ লোড হবে
+
+    })();
+  </script>
+</body>
+</html>
