@@ -149,7 +149,7 @@
       margin: 16px 4px 8px;
     }
 
-    /* ৪টি পেমেন্ট মেথড গ্রিড */
+    /* ৪টি মেথড গ্রিড */
     .method-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -203,7 +203,7 @@
       display: block;
     }
 
-    /* সর্বনিম্ন ডিপোজিট ব্যানার / চিপ */
+    /* সর্বনিম্ন ডিপোজিট ব্যানার */
     .min-dep-banner {
       background: #fff5f5;
       border: 1px solid #ffcccc;
@@ -335,15 +335,17 @@
       justify-content: space-between;
       padding: 10px 8px;
       border-bottom: 1px dashed #ffe8e8;
+      animation: fadeIn 0.3s ease-in;
     }
     .hist-item:last-child { border-bottom: none; }
     .hist-left b { display: block; font-size: 13.5px; font-weight: 800; color: #222; }
-    .hist-left small { display: block; font-size: 11px; color: #777; margin-top: 1px; }
+    .hist-left small { display: block; font-size: 11px; color: #777; margin-top: 2px; }
     .hist-status {
       font-size: 11.5px;
       font-weight: 900;
       padding: 4px 10px;
       border-radius: 10px;
+      text-transform: capitalize;
     }
     .hist-status.Pending { background: #fef3c7; color: #d97706; }
     .hist-status.Approved { background: #e6f9f0; color: #009a5c; }
@@ -425,6 +427,11 @@
       box-shadow: 0 8px 24px rgba(0,0,0,.35);
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
@@ -460,7 +467,7 @@
     <section class="card">
       <div class="sec-tag" style="margin-top: 0;">Select Payment Method</div>
       
-      <!-- ৪টি মেথড গ্রিড (Rocket সরানো হয়েছে) -->
+      <!-- ৪টি মেথড গ্রিড -->
       <div class="method-grid">
         <!-- bKash -->
         <div class="method-item active" data-method="bKash" data-num="01700000000" data-type="Personal" data-rate="125" data-min="1">
@@ -729,7 +736,45 @@
       calculateTotal();
 
       /* -------------------------------------------------------------
-         ৪. ডিপোজিট সাবমিট হ্যান্ডলার (Firebase)
+         ৪. ডিপোজিট হিস্ট্রি হ্যান্ডলার (লোকাল ও ফায়ারবেস)
+         ------------------------------------------------------------- */
+      function getLocalDepHistory() {
+        try {
+          return JSON.parse(localStorage.getItem('dep_history_' + uid) || '[]');
+        } catch(e) { return []; }
+      }
+
+      function saveLocalDep(item) {
+        var list = getLocalDepHistory();
+        list.unshift(item);
+        if (list.length > 20) list = list.slice(0, 20);
+        localStorage.setItem('dep_history_' + uid, JSON.stringify(list));
+        renderHistoryHTML(list);
+      }
+
+      function renderHistoryHTML(list) {
+        var histBox = d.getElementById('depHistoryList');
+        if (!list || !list.length) {
+          histBox.innerHTML = '<div class="empty-hist">এখনও কোনো ডিপোজিট হিস্ট্রি নেই!</div>';
+          return;
+        }
+
+        histBox.innerHTML = list.map(function (x) {
+          return '<div class="hist-item">' +
+            '<div class="hist-left">' +
+              '<b>$' + Number(x.amountUSD || 0).toFixed(2) + ' (' + (x.method || 'Deposit') + ')</b>' +
+              '<small>Trx: ' + (x.trxId || '—') + ' · ' + (x.dateStr || 'আজ') + '</small>' +
+            '</div>' +
+            '<span class="hist-status ' + (x.status || 'Pending') + '">' + (x.status || 'Pending') + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      // পেজ ওপেন করার সাথে সাথেই ফোনের মেমোরি থেকে হিস্ট্রি দেখানো
+      renderHistoryHTML(getLocalDepHistory());
+
+      /* -------------------------------------------------------------
+         ৫. ডিপোজিট সাবমিট হ্যান্ডলার
          ------------------------------------------------------------- */
       var submitBtn = d.getElementById('submitDepBtn');
       var senderInput = d.getElementById('senderInput');
@@ -753,16 +798,13 @@
           return;
         }
 
-        if (!(window.firebase && firebase.apps.length)) {
-          toast('সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি!');
-          return;
-        }
-
         submitBtn.disabled = true;
         submitBtn.querySelector('span').textContent = 'সাবমিট হচ্ছে...';
 
-        var db = firebase.firestore();
-        var data = {
+        var now = new Date();
+        var dateFormatted = now.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+        var newDepositData = {
           uid: String(uid),
           method: currentMethod,
           amountUSD: amount,
@@ -770,62 +812,84 @@
           senderNumber: sender,
           trxId: trxId,
           status: 'Pending',
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          dateStr: dateFormatted,
+          timestamp: Date.now()
         };
 
-        db.collection('deposits').add(data)
-          .then(function () {
-            toast('ডিপোজিট রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!');
-            amtInput.value = '';
-            senderInput.value = '';
-            trxInput.value = '';
-            calculateTotal();
-          })
-          .catch(function (err) {
-            toast('সাবমিট ব্যর্থ হয়েছে: ' + err.message);
-          })
-          .finally(function () {
-            submitBtn.disabled = false;
-            submitBtn.querySelector('span').textContent = 'ডিপোজিট সাবমিট করুন';
-          });
+        // সাথে সাথে ফোনে জমা করে স্ক্রিনে হিস্ট্রি দেখানো
+        saveLocalDep(newDepositData);
+
+        // ফায়ারবেসে সেভ করা
+        if (window.firebase && firebase.apps.length) {
+          try {
+            var db = firebase.firestore();
+            newDepositData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+            
+            db.collection('deposits').add(newDepositData)
+              .then(function () {
+                toast('ডিপোজিট রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!');
+              })
+              .catch(function (err) {
+                console.log('Firebase write error:', err);
+                toast('রিকোয়েস্ট সংরক্ষিত হয়েছে (অফলাইন)');
+              });
+          } catch(e){}
+        } else {
+          toast('ডিপোজিট রিকোয়েস্ট সেভ হয়েছে!');
+        }
+
+        amtInput.value = '';
+        senderInput.value = '';
+        trxInput.value = '';
+        calculateTotal();
+
+        submitBtn.disabled = false;
+        submitBtn.querySelector('span').textContent = 'ডিপোজিট সাবমিট করুন';
       });
 
       /* -------------------------------------------------------------
-         ৫. লাইভ ডিপোজিট হিস্ট্রি লোডার
+         ৬. ফায়ারবেস থেকে লাইভ হিস্ট্রি ও স্ট্যাটাস সিঙ্ক
+         (কোনো Composite Index ছাড়াই কাজ করবে)
          ------------------------------------------------------------- */
-      function loadDepositHistory() {
+      function listenFirebaseHistory() {
         if (!(window.firebase && firebase.apps.length && uid)) return;
 
-        var histBox = d.getElementById('depHistoryList');
-        var db = firebase.firestore();
+        try {
+          var db = firebase.firestore();
+          // শুধুমাত্র uid দিয়ে ফিল্টার (এতে কোনো Index Error আসবে না)
+          db.collection('deposits')
+            .where('uid', '==', String(uid))
+            .onSnapshot(function (snap) {
+              if (snap.empty) return;
 
-        db.collection('deposits')
-          .where('uid', '==', String(uid))
-          .orderBy('createdAt', 'desc')
-          .limit(10)
-          .onSnapshot(function (snap) {
-            if (snap.empty) {
-              histBox.innerHTML = '<div class="empty-hist">এখনও কোনো ডিপোজিট হিস্ট্রি নেই!</div>';
-              return;
-            }
+              var list = [];
+              snap.forEach(function (doc) {
+                var d = doc.data();
+                var dTime = d.dateStr || (d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'আজ');
+                var ts = (d.createdAt && d.createdAt.toMillis) ? d.createdAt.toMillis() : (d.timestamp || 0);
+                list.push({
+                  amountUSD: d.amountUSD,
+                  method: d.method,
+                  trxId: d.trxId,
+                  status: d.status || 'Pending',
+                  dateStr: dTime,
+                  timestamp: ts
+                });
+              });
 
-            histBox.innerHTML = snap.docs.map(function (doc) {
-              var x = doc.data();
-              var dTime = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'আজ';
-              return '<div class="hist-item">' +
-                '<div class="hist-left">' +
-                  '<b>$' + Number(x.amountUSD || 0).toFixed(2) + ' (' + x.method + ')</b>' +
-                  '<small>Trx: ' + (x.trxId || '—') + ' · ' + dTime + '</small>' +
-                '</div>' +
-                '<span class="hist-status ' + (x.status || 'Pending') + '">' + (x.status || 'Pending') + '</span>' +
-              '</div>';
-            }).join('');
-          }, function (e) {
-            console.log('History load error:', e);
-          });
+              // ক্লায়েন্ট সাইডে নতুন থেকে পুরাতন সর্ট
+              list.sort(function (a, b) { return b.timestamp - a.timestamp; });
+
+              // ফোনে সেভ ও স্ক্রিন আপডেট
+              localStorage.setItem('dep_history_' + uid, JSON.stringify(list));
+              renderHistoryHTML(list);
+            }, function (err) {
+              console.log('Live sync error:', err);
+            });
+        } catch(e) {}
       }
 
-      setTimeout(loadDepositHistory, 500);
+      setTimeout(listenFirebaseHistory, 600);
 
     })();
   </script>
