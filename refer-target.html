@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Refer Target - QUBNEX</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <style>
+    :root {
+      --red: #FF1717;
+      --dred: #B90000;
+      --pink: #FFE6E6;
+      --soft: #FFF7F7;
+      --green: #00C878;
+      --text: #111;
+      --sub: #555;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #fff;
+      color: var(--text);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    body.on { opacity: 1; }
+    body.out { opacity: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; touch-action: manipulation; }
+    svg { display: block; }
+
+    /* Frame Wrapper */
+    .app {
+      margin: 8px auto;
+      width: calc(100% - 16px);
+      max-width: 464px;
+      min-height: calc(100vh - 16px);
+      min-height: calc(100dvh - 16px);
+      border: 2px solid #ff3b3b;
+      border-radius: 30px;
+      background: radial-gradient(circle at 30% 6%, #fff 0, #fff3f3 45%, #ffdcdc 100%);
+      padding: 0 4.2vw 135px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(255, 23, 23, .18), inset 0 0 0 1px #fff;
+      position: relative;
+    }
+    @media (min-width: 480px) { .app { padding: 0 18px 135px; } }
+
+    /* Decorative ribbons */
+    .rib { position: absolute; z-index: 0; pointer-events: none; }
+    .r1 { top: 0; right: 0; width: 60%; height: 120px; }
+    .r2 { top: 160px; left: 0; width: 22%; height: 180px; }
+    .app > *:not(.rib) { position: relative; z-index: 1; }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 12px;
+    }
+    .rbtn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(#fff, #ffe2e2);
+      border: 1px solid #fff;
+      box-shadow: 0 6px 14px rgba(255, 23, 23, .2), inset 0 -3px 6px rgba(255, 23, 23, .1);
+      display: grid;
+      place-items: center;
+      transition: transform .15s;
+    }
+    .rbtn:active { transform: scale(.92); }
+    .rbtn svg { width: 24px; height: 24px; }
+    .head-title { font-size: 20px; font-weight: 800; color: #111; }
+
+    .bal-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, .9);
+      border: 1.5px solid #ffb8b8;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #b90000;
+      box-shadow: 0 4px 10px rgba(255, 23, 23, .1);
+    }
+
+    /* Hero Target Overview Card */
+    .target-hero {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-radius: 22px;
+      padding: 16px;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(0,0,0,.25);
+      margin-bottom: 16px;
+    }
+    .th-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .th-stat small {
+      font-size: 11.5px;
+      color: #94a3b8;
+      display: block;
+      font-weight: 700;
+    }
+    .th-stat b {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffd700;
+      display: block;
+    }
+    .th-badge {
+      background: rgba(255,255,255,0.12);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #38bdf8;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .th-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .th-link-row span {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .copy-link-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 8px;
+      transition: transform .15s;
+    }
+    .copy-link-btn:active { transform: scale(.93); }
+
+    /* Section Tag */
+    .sec-tag {
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 1.1px;
+      color: #b90000;
+      text-transform: uppercase;
+      margin: 18px 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Target Cards List */
+    .target-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .target-card {
+      background: linear-gradient(180deg, #fff 0, #ffeded 100%);
+      border: 1px solid #fff;
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 16px rgba(255, 23, 23, .12), inset 0 2px 3px #fff;
+      transition: transform .15s;
+    }
+
+    .tc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tc-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tc-ic {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(255, 23, 23, .12);
+      border: 1px solid #ffe3e3;
+      flex: none;
+    }
+    .tc-text b {
+      font-size: 14px;
+      font-weight: 800;
+      color: #111;
+      display: block;
+    }
+    .tc-text small {
+      font-size: 11.5px;
+      color: #666;
+      font-weight: 600;
+      display: block;
+    }
+    .tc-reward {
+      font-size: 14px;
+      font-weight: 900;
+      color: #b90000;
+      background: #ffe3e3;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    /* Progress bar */
+    .tc-progress-wrap {
+      width: 100%;
+      height: 7px;
+      background: #fee2e2;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 10px 0 10px;
+    }
+    .tc-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff4a4a, #b90000);
+      border-radius: 8px;
+      transition: width .4s ease;
+    }
+    .target-card.completed .tc-progress-bar {
+      background: #00c878;
+    }
+
+    /* Bottom row & Action Button */
+    .tc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tc-progress-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #555;
+    }
+
+    .claim-btn {
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 900;
+      border-radius: 12px;
+      transition: transform .15s;
+    }
+    .claim-btn:active { transform: scale(.93); }
+
+    /* Button states */
+    .claim-btn.locked {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+      border: 1px solid #e2e8f0;
+    }
+    .claim-btn.ready {
+      background: linear-gradient(#ff4a4a, #b90000);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(185, 0, 0, .4);
+      animation: pulseBtn 1.8s infinite;
+    }
+    .claim-btn.claimed {
+      background: #dcfce7;
+      color: #15803d;
+      cursor: default;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    nav .bar {
+      pointer-events: auto;
+      width: calc(100% - 20px);
+      max-width: 444px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: linear-gradient(#fff, #ffe9e9);
+      border-radius: 24px 24px 26px 26px;
+      border: 1px solid #fff;
+      box-shadow: 0 -6px 18px rgba(255, 23, 23, .16), 0 4px 14px rgba(255, 23, 23, .12);
+      padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: clamp(12px, 3.6vw, 14px);
+      color: #1a1a1a;
+      padding: 4px 0;
+      position: relative;
+    }
+    nav a svg { width: 30px; height: 30px; }
+    nav a.act { color: var(--red); }
+    nav a.act:after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      width: 84%;
+      height: 4px;
+      border-radius: 3px;
+      background: var(--red);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 100px;
+      transform: translate(-50%, 20px);
+      background: #111;
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transition: .25s;
+      z-index: 60;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Gradients -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="gRib" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff7a7a"/>
+        <stop offset="1" stop-color="#a00000"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <!-- ব্যাকগ্রাউন্ড রিবন -->
+    <svg class="rib r1" viewBox="0 0 200 120" preserveAspectRatio="none"><path d="M70 0H200V95C165 78 130 40 70 0z" fill="url(#gRib)" opacity=".9"/></svg>
+    <svg class="rib r2" viewBox="0 0 60 170" preserveAspectRatio="none"><path d="M0 0C30 40 45 100 25 165L0 170z" fill="url(#gRib)" opacity=".85"/></svg>
+
+    <!-- Header -->
+    <header>
+      <a href="home.html" class="rbtn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="head-title">Refer Target</div>
+      <div class="bal-badge">
+        <span>💰</span>
+        <span id="targetBal">$0.00</span>
+      </div>
+    </header>
+
+    <!-- Hero Overview Card -->
+    <div class="target-hero">
+      <div class="th-top">
+        <div class="th-stat">
+          <small>আপনার মোট রেফার সংখ্যা</small>
+          <b id="myTotalRefs">0</b>
+        </div>
+        <div class="th-badge">মাইলস্টোন বোনাস</div>
+      </div>
+      <div class="th-link-row">
+        <span>বন্ধুদের আমন্ত্রণ জানান ও বোনাস পান</span>
+        <button class="copy-link-btn" id="copyRefBtn">Invite Link</button>
+      </div>
+    </div>
+
+    <!-- Targets List -->
+    <div class="sec-tag">
+      <span>Available Milestones</span>
+      <small style="font-size: 11px; color:#666; text-transform:none;">টার্গেট পূরণ করে ক্লেইম করুন</small>
+    </div>
+
+    <div class="target-list" id="targetListContainer">
+      <!-- ৫টি টার্গেট কার্ড জাভাস্ক্রিপ্ট দিয়ে লাইভ তৈরি হবে -->
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav>
+    <div class="bar">
+      <a href="home.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4L1.8 11.2c-.6.5-.2 1.4.5 1.4H4V21a1 1 0 0 0 1 1h4.6v-6h4.8v6H19a1 1 0 0 0 1-1v-8.4h1.7c.7 0 1.1-.9.5-1.4z"/></svg><span>Home</span></a>
+      <a href="channel.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 3.1c.3-.9-.5-1.6-1.4-1.3L2.6 9c-.9.4-.9 1.6 0 1.9l4.7 1.6 2 6.4c.2.7 1.1.9 1.6.4l2.5-2.6 4.6 3.4c.7.5 1.6.1 1.8-.7z"/><path d="M7.3 12.5l9.5-6.3-6.6 7.7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span>Channel</span></a>
+      <a href="rank.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M5 5H2v2a4 4 0 0 0 4 4h.3A6.5 6.5 0 0 1 5 7zm14 0h3v2a4 4 0 0 1-4 4h-.3A6.5 6.5 0 0 0 19 7z"/><path d="M11 13.6h2V17h3v3.4H8V17h3z"/></svg><span>Rank</span></a>
+      <a href="profile.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21h19.2v-1.8c0-3.2-6.4-4.8-9.6-4.8z"/></svg><span>Profile</span></a>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var d = document;
+      var toastEl = d.getElementById('toast');
+      var toastTimer;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2500);
+      }
+
+      function copyText(txt, msg) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(txt).then(function () {
+            toast(msg || 'Copied!');
+          });
+        } else {
+          var a = d.createElement('textarea');
+          a.value = txt;
+          a.style.cssText = 'position:fixed;opacity:0';
+          d.body.appendChild(a);
+          a.select();
+          d.execCommand('copy');
+          a.remove();
+          toast(msg || 'Copied!');
+        }
+      }
+
+      requestAnimationFrame(function () { d.body.classList.add('on'); });
+
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try { tg.ready(); tg.expand(); } catch (e) {}
+      }
+
+      /* -------------------------------------------------------------
+         ইউজার ও ব্যালেন্স
+         ------------------------------------------------------------- */
+      var localUser = {};
+      try { localUser = JSON.parse(localStorage.getItem('user_session') || '{}'); } catch(e){}
+      var uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) 
+                || localUser.id 
+                || localStorage.getItem('qubnex_uid') 
+                || 'guest';
+
+      var userCode = localUser.userCode || localStorage.getItem('user_bot_code') || uid;
+      var botUsername = 'je_suis_water_bot';
+      var refUrl = 'https://t.me/' + botUsername + '?start=' + userCode;
+
+      d.getElementById('copyRefBtn').addEventListener('click', function () {
+        copyText(refUrl, 'রেফারেল লিংক কপি হয়েছে!');
+      });
+
+      function getBal() {
+        var b = parseFloat(localStorage.getItem('jsw_bal') || 0);
+        return isNaN(b) ? 0.00 : b;
+      }
+      function updateBal() {
+        d.getElementById('targetBal').textContent = '$' + getBal().toFixed(2);
+      }
+      updateBal();
+
+      /* -------------------------------------------------------------
+         ৫টি টার্গেট কনফিগারেশন (Target Milestones)
+         ------------------------------------------------------------- */
+      var TARGETS = [
+        { id: 1, target: 5, reward: 0.50, title: 'টার্গেট ১: ৫টি রেফার', icon: '🎯', desc: '৫ জন বন্ধুকে সফলভাবে জয়েন করান' },
+        { id: 2, target: 15, reward: 1.50, title: 'টার্গেট ২: ১৫টি রেফার', icon: '🥉', desc: '১৫ জন বন্ধুকে সফলভাবে জয়েন করান' },
+        { id: 3, target: 30, reward: 3.50, title: 'টার্গেট ৩: ৩০টি রেফার', icon: '🥈', desc: '৩০ জন বন্ধুকে সফলভাবে জয়েন করান' },
+        { id: 4, target: 50, reward: 7.00, title: 'টার্গেট ৪: ৫০টি রেফার', icon: '🥇', desc: '৫০ জন বন্ধুকে সফলভাবে জয়েন করান' },
+        { id: 5, target: 100, reward: 15.00, title: 'টার্গেট ৫: ১০০টি রেফার', icon: '👑', desc: '১০০ জন বন্ধুকে সফলভাবে জয়েন করান (মেগা বোনাস)' }
+      ];
+
+      var myReferrals = 0;
+      var claimedList = [];
+
+      try {
+        claimedList = JSON.parse(localStorage.getItem('claimed_targets_' + uid) || '[]');
+      } catch(e) {}
+
+      /* -------------------------------------------------------------
+         টার্গেট লিস্ট রেন্ডারিং ইঞ্জিন
+         ------------------------------------------------------------- */
+      function renderTargets() {
+        d.getElementById('myTotalRefs').textContent = myReferrals;
+
+        var container = d.getElementById('targetListContainer');
+        container.innerHTML = TARGETS.map(function (item) {
+          var isClaimed = claimedList.indexOf(item.id) !== -1;
+          var isReady = !isClaimed && (myReferrals >= item.target);
+          var pct = Math.min(100, Math.round((myReferrals / item.target) * 100));
+
+          var btnHtml = '';
+          if (isClaimed) {
+            btnHtml = '<button class="claim-btn claimed" disabled>Claimed ✅</button>';
+          } else if (isReady) {
+            btnHtml = '<button class="claim-btn ready" data-claim-id="' + item.id + '" data-reward="' + item.reward + '">Claim $' + item.reward.toFixed(2) + ' 🎉</button>';
+          } else {
+            btnHtml = '<button class="claim-btn locked" disabled>Locked 🔒</button>';
+          }
+
+          return '<div class="target-card ' + (isClaimed ? 'completed' : '') + '">' +
+            '<div class="tc-head">' +
+              '<div class="tc-info">' +
+                '<div class="tc-ic">' + item.icon + '</div>' +
+                '<div class="tc-text">' +
+                  '<b>' + item.title + '</b>' +
+                  '<small>' + item.desc + '</small>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tc-reward">+$' + item.reward.toFixed(2) + '</div>' +
+            '</div>' +
+            '<div class="tc-progress-wrap">' +
+              '<div class="tc-progress-bar" style="width:' + pct + '%;"></div>' +
+            '</div>' +
+            '<div class="tc-foot">' +
+              '<span class="tc-progress-text">' + myReferrals + ' / ' + item.target + ' রেফার সম্পন্ন (' + pct + '%)</span>' +
+              btnHtml +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        // ক্লেইম বাটন ইভেন্ট লিসেনার
+        container.querySelectorAll('.claim-btn.ready').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var targetId = parseInt(btn.getAttribute('data-claim-id'));
+            var reward = parseFloat(btn.getAttribute('data-reward'));
+            claimTargetReward(targetId, reward, btn);
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------
+         বোনাস ক্লেইম হ্যান্ডলার (Firebase & Local)
+         ------------------------------------------------------------- */
+      function claimTargetReward(targetId, reward, btnElement) {
+        if (claimedList.indexOf(targetId) !== -1) return;
+
+        btnElement.disabled = true;
+        btnElement.textContent = 'ক্লেইম হচ্ছে...';
+
+        // ১. লোকাল আপডেট
+        claimedList.push(targetId);
+        localStorage.setItem('claimed_targets_' + uid, JSON.stringify(claimedList));
+
+        var newBal = getBal() + reward;
+        localStorage.setItem('jsw_bal', JSON.stringify(newBal));
+        updateBal();
+
+        // ২. ফায়ারবেস আপডেট
+        if (window.firebase && firebase.apps.length && uid) {
+          try {
+            var db = firebase.firestore();
+            var userRef = db.collection('users').doc(String(uid));
+
+            userRef.set({
+              balance: firebase.firestore.FieldValue.increment(reward),
+              claimedTargets: firebase.firestore.FieldValue.arrayUnion(targetId)
+            }, { merge: true }).then(function () {
+              toast('অভিনন্দন! +$' + reward.toFixed(2) + ' ব্যালেন্সে যোগ হয়েছে!');
+            }).catch(function (e) {
+              console.log('Target claim sync error:', e);
+            });
+          } catch(e) {}
+        } else {
+          toast('অভিনন্দন! +$' + reward.toFixed(2) + ' ব্যালেন্সে যোগ হয়েছে!');
+        }
+
+        renderTargets();
+      }
+
+      renderTargets();
+
+      /* -------------------------------------------------------------
+         ফায়ারবেস থেকে লাইভ রেফার সংখ্যা ও ক্লেইমড ডাটা সিঙ্ক
+         ------------------------------------------------------------- */
+      function listenFirebaseReferrals() {
+        if (!(window.firebase && firebase.apps.length && uid)) return;
+
+        try {
+          var db = firebase.firestore();
+          db.collection('users').doc(String(uid)).onSnapshot(function (doc) {
+            if (doc.exists) {
+              var u = doc.data();
+              myReferrals = u.referralsCount || 0;
+
+              if (Array.isArray(u.claimedTargets)) {
+                claimedList = u.claimedTargets;
+                localStorage.setItem('claimed_targets_' + uid, JSON.stringify(claimedList));
+              }
+
+              if (typeof u.balance === 'number') {
+                localStorage.setItem('jsw_bal', JSON.stringify(u.balance));
+                updateBal();
+              }
+
+              renderTargets();
+            }
+          }, function (e) {
+            console.log('Refer target sync error:', e);
+          });
+        } catch(e) {}
+      }
+
+      setTimeout(listenFirebaseReferrals, 400);
+
+    })();
+  </script>
+</body>
+</html>
