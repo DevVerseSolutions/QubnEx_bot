@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>VIP Package - QUBNEX</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <style>
+    :root {
+      --red: #FF1717;
+      --dred: #B90000;
+      --pink: #FFE6E6;
+      --soft: #FFF7F7;
+      --green: #00C878;
+      --text: #111;
+      --sub: #555;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #fff;
+      color: var(--text);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    body.on { opacity: 1; }
+    body.out { opacity: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; touch-action: manipulation; }
+    svg { display: block; }
+
+    .btn {
+      background: linear-gradient(#ff4a4a, #b90000);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      box-shadow: 0 6px 14px rgba(185, 0, 0, .4), inset 0 2px 3px rgba(255, 255, 255, .45);
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(.96); }
+
+    /* Frame Wrapper */
+    .app {
+      margin: 8px auto;
+      width: calc(100% - 16px);
+      max-width: 464px;
+      min-height: calc(100vh - 16px);
+      min-height: calc(100dvh - 16px);
+      border: 2px solid #ff3b3b;
+      border-radius: 30px;
+      background: radial-gradient(circle at 30% 6%, #fff 0, #fff3f3 45%, #ffdcdc 100%);
+      padding: 0 4.2vw 135px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(255, 23, 23, .18), inset 0 0 0 1px #fff;
+      position: relative;
+    }
+    @media (min-width: 480px) { .app { padding: 0 18px 135px; } }
+
+    /* Decorative ribbons */
+    .rib { position: absolute; z-index: 0; pointer-events: none; }
+    .r1 { top: 0; right: 0; width: 60%; height: 120px; }
+    .r2 { top: 160px; left: 0; width: 22%; height: 180px; }
+    .app > *:not(.rib) { position: relative; z-index: 1; }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 12px;
+    }
+    .rbtn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(#fff, #ffe2e2);
+      border: 1px solid #fff;
+      box-shadow: 0 6px 14px rgba(255, 23, 23, .2), inset 0 -3px 6px rgba(255, 23, 23, .1);
+      display: grid;
+      place-items: center;
+      transition: transform .15s;
+    }
+    .rbtn:active { transform: scale(.92); }
+    .rbtn svg { width: 24px; height: 24px; }
+    .head-title { font-size: 20px; font-weight: 800; color: #111; }
+
+    .bal-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, .9);
+      border: 1.5px solid #ffb8b8;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #b90000;
+      box-shadow: 0 4px 10px rgba(255, 23, 23, .1);
+    }
+
+    /* VIP Status Banner */
+    .vip-status-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-radius: 22px;
+      padding: 16px;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(0,0,0,.25);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .vsc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .vsc-crown {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 35% 30%, #ffd700, #b8860b);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex: none;
+      box-shadow: 0 4px 12px rgba(255, 215, 0, .4);
+    }
+    .vsc-info small { font-size: 11.5px; color: #94a3b8; display: block; font-weight: 700; }
+    .vsc-info b { font-size: 17px; font-weight: 900; color: #fff; display: block; margin-top: 1px; }
+    .vsc-badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffd700;
+    }
+
+    /* Section Tag */
+    .sec-tag {
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 1.1px;
+      color: #b90000;
+      text-transform: uppercase;
+      margin: 18px 4px 10px;
+    }
+
+    /* VIP Plans List */
+    .plans-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .plan-card {
+      background: linear-gradient(180deg, #fff 0, #ffeded 100%);
+      border: 1px solid #fff;
+      border-radius: 24px;
+      padding: 18px 16px;
+      box-shadow: 0 8px 20px rgba(255, 23, 23, .14), inset 0 2px 3px #fff;
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s;
+    }
+
+    .plan-card.popular {
+      border: 2px solid #b90000;
+      box-shadow: 0 10px 25px rgba(255, 23, 23, .25);
+    }
+
+    .popular-tag {
+      position: absolute;
+      top: 12px;
+      right: -32px;
+      background: linear-gradient(#ff4a4a, #b90000);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 4px 36px;
+      transform: rotate(45deg);
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+      letter-spacing: .5px;
+    }
+
+    .plan-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .plan-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .plan-ic {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,.08);
+      border: 1px solid #ffe3e3;
+    }
+    .plan-info b { font-size: 16px; font-weight: 900; color: #111; display: block; }
+    .plan-info small { font-size: 12px; color: #666; font-weight: 700; display: block; }
+
+    .plan-price {
+      text-align: right;
+    }
+    .plan-price b { font-size: 22px; font-weight: 900; color: #b90000; display: block; line-height: 1.1; }
+    .plan-price small { font-size: 11px; color: #666; font-weight: 700; display: block; }
+
+    /* Perks / Benefits list */
+    .perks-list {
+      list-style: none;
+      margin: 12px 0 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #ffd5d5;
+    }
+    .perk-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #333;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .perk-item:last-child { margin-bottom: 0; }
+    .perk-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e6f9f0;
+      color: #009a5c;
+      font-size: 10px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    /* Requests History */
+    .history-card {
+      background: #ffffff;
+      border: 1px solid #ffe3e3;
+      border-radius: 20px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 14px rgba(255, 23, 23, .08);
+      margin-top: 6px;
+    }
+    .hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px;
+      border-bottom: 1px dashed #ffe8e8;
+      animation: fadeIn .3s ease-in;
+    }
+    .hist-item:last-child { border-bottom: none; }
+    .hist-left b { display: block; font-size: 13.5px; font-weight: 800; color: #222; }
+    .hist-left small { display: block; font-size: 11px; color: #777; margin-top: 2px; }
+    .hist-status {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-transform: capitalize;
+    }
+    .hist-status.Pending { background: #fef3c7; color: #d97706; }
+    .hist-status.Active, .hist-status.Approved { background: #e6f9f0; color: #009a5c; }
+    .hist-status.Rejected { background: #fee2e2; color: #dc2626; }
+
+    .empty-hist {
+      text-align: center;
+      padding: 22px 10px;
+      color: #888;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    nav .bar {
+      pointer-events: auto;
+      width: calc(100% - 20px);
+      max-width: 444px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: linear-gradient(#fff, #ffe9e9);
+      border-radius: 24px 24px 26px 26px;
+      border: 1px solid #fff;
+      box-shadow: 0 -6px 18px rgba(255, 23, 23, .16), 0 4px 14px rgba(255, 23, 23, .12);
+      padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: clamp(12px, 3.6vw, 14px);
+      color: #1a1a1a;
+      padding: 4px 0;
+      position: relative;
+    }
+    nav a svg { width: 30px; height: 30px; }
+    nav a.act { color: var(--red); }
+    nav a.act:after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      width: 84%;
+      height: 4px;
+      border-radius: 3px;
+      background: var(--red);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 100px;
+      transform: translate(-50%, 20px);
+      background: #111;
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transition: .25s;
+      z-index: 60;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Gradients -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="gRib" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff7a7a"/>
+        <stop offset="1" stop-color="#a00000"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <!-- ব্যাকগ্রাউন্ড রিবন -->
+    <svg class="rib r1" viewBox="0 0 200 120" preserveAspectRatio="none"><path d="M70 0H200V95C165 78 130 40 70 0z" fill="url(#gRib)" opacity=".9"/></svg>
+    <svg class="rib r2" viewBox="0 0 60 170" preserveAspectRatio="none"><path d="M0 0C30 40 45 100 25 165L0 170z" fill="url(#gRib)" opacity=".85"/></svg>
+
+    <!-- Header -->
+    <header>
+      <a href="home.html" class="rbtn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="head-title">VIP Package</div>
+      <div class="bal-badge">
+        <span>💰</span>
+        <span id="vipBal">$0.00</span>
+      </div>
+    </header>
+
+    <!-- Current VIP Status Banner -->
+    <div class="vip-status-card">
+      <div class="vsc-left">
+        <div class="vsc-crown">👑</div>
+        <div class="vsc-info">
+          <small>আপনার বর্তমান স্ট্যাটাস</small>
+          <b id="currentVipTitle">Regular Member</b>
+        </div>
+      </div>
+      <div class="vsc-badge" id="vipStatusBadge">Free Tier</div>
+    </div>
+
+    <!-- Available VIP Plans -->
+    <div class="sec-tag">Available VIP Tiers</div>
+
+    <div class="plans-list">
+
+      <!-- Plan 1: Bronze VIP -->
+      <div class="plan-card">
+        <div class="plan-head">
+          <div class="plan-title-wrap">
+            <div class="plan-ic">🥉</div>
+            <div class="plan-info">
+              <b>VIP 1 (Bronze)</b>
+              <small>মেয়াদ: ৩০ দিন</small>
+            </div>
+          </div>
+          <div class="plan-price">
+            <b>$5.00</b>
+            <small>৳625.00 BDT</small>
+          </div>
+        </div>
+        <ul class="perks-list">
+          <li class="perk-item"><span class="perk-dot">✓</span>প্রতিদিন দ্বিগুণ অ্যাড দেখার সুবিধা</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>১৫% আজীবন রেফারেল কমিশন</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>প্রতিদিন ১০টি ফ্রি লাকি স্পিন</li>
+        </ul>
+        <button class="btn buy-plan-btn" data-plan="VIP 1 (Bronze)" data-price="5.00">
+          <span>প্যাকেজটি অ্যাক্টিভ করুন</span>
+        </button>
+      </div>
+
+      <!-- Plan 2: Silver VIP (Popular) -->
+      <div class="plan-card popular">
+        <span class="popular-tag">POPULAR</span>
+        <div class="plan-head">
+          <div class="plan-title-wrap">
+            <div class="plan-ic">🥈</div>
+            <div class="plan-info">
+              <b>VIP 2 (Silver)</b>
+              <small>মেয়াদ: ৬০ দিন</small>
+            </div>
+          </div>
+          <div class="plan-price">
+            <b>$15.00</b>
+            <small>৳1,875.00 BDT</small>
+          </div>
+        </div>
+        <ul class="perks-list">
+          <li class="perk-item"><span class="perk-dot">✓</span>প্রতিদিন আনলিমিটেড হাই-পেয়িং অ্যাড</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>২০% সুপার রেফারেল কমিশন</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>প্রতিদিন ২০টি ফ্রি লাকি স্পিন</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>০% উইথড্র ফি ও দ্রুত পেমেন্ট</li>
+        </ul>
+        <button class="btn buy-plan-btn" data-plan="VIP 2 (Silver)" data-price="15.00">
+          <span>প্যাকেজটি অ্যাক্টিভ করুন</span>
+        </button>
+      </div>
+
+      <!-- Plan 3: Gold VIP (Elite) -->
+      <div class="plan-card">
+        <div class="plan-head">
+          <div class="plan-title-wrap">
+            <div class="plan-ic">🥇</div>
+            <div class="plan-info">
+              <b>VIP 3 (Gold)</b>
+              <small>মেয়াদ: ৯০ দিন</small>
+            </div>
+          </div>
+          <div class="plan-price">
+            <b>$30.00</b>
+            <small>৳3,750.00 BDT</small>
+          </div>
+        </div>
+        <ul class="perks-list">
+          <li class="perk-item"><span class="perk-dot">✓</span>সর্বোচ্চ আর্নিং ও স্পেশাল মাইক্রোজব</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>২৫% মেগা রেফারেল কমিশন</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>আনলিমিটেড স্পিন ও বোনাস কোড</li>
+          <li class="perk-item"><span class="perk-dot">✓</span>ইনস্ট্যান্ট প্রায়োরিটি উইথড্র প্রসেসিং</li>
+        </ul>
+        <button class="btn buy-plan-btn" data-plan="VIP 3 (Gold)" data-price="30.00">
+          <span>প্যাকেজটি অ্যাক্টিভ করুন</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- VIP Requests History -->
+    <div class="sec-tag">VIP Purchase History</div>
+    <div class="history-card">
+      <div id="vipHistoryList">
+        <div class="empty-hist">এখনও কোনো ভিআইপি রিকোয়েস্ট নেই!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav>
+    <div class="bar">
+      <a href="home.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4L1.8 11.2c-.6.5-.2 1.4.5 1.4H4V21a1 1 0 0 0 1 1h4.6v-6h4.8v6H19a1 1 0 0 0 1-1v-8.4h1.7c.7 0 1.1-.9.5-1.4z"/></svg><span>Home</span></a>
+      <a href="channel.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 3.1c.3-.9-.5-1.6-1.4-1.3L2.6 9c-.9.4-.9 1.6 0 1.9l4.7 1.6 2 6.4c.2.7 1.1.9 1.6.4l2.5-2.6 4.6 3.4c.7.5 1.6.1 1.8-.7z"/><path d="M7.3 12.5l9.5-6.3-6.6 7.7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span>Channel</span></a>
+      <a href="rank.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M5 5H2v2a4 4 0 0 0 4 4h.3A6.5 6.5 0 0 1 5 7zm14 0h3v2a4 4 0 0 1-4 4h-.3A6.5 6.5 0 0 0 19 7z"/><path d="M11 13.6h2V17h3v3.4H8V17h3z"/></svg><span>Rank</span></a>
+      <a href="profile.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21h19.2v-1.8c0-3.2-6.4-4.8-9.6-4.8z"/></svg><span>Profile</span></a>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var d = document;
+      var toastEl = d.getElementById('toast');
+      var toastTimer;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2500);
+      }
+
+      requestAnimationFrame(function () { d.body.classList.add('on'); });
+
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try { tg.ready(); tg.expand(); } catch (e) {}
+      }
+
+      /* -------------------------------------------------------------
+         ইউজার ও ব্যালেন্স
+         ------------------------------------------------------------- */
+      var localUser = {};
+      try { localUser = JSON.parse(localStorage.getItem('user_session') || '{}'); } catch(e){}
+      var uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) 
+                || localUser.id 
+                || localStorage.getItem('qubnex_uid') 
+                || 'guest';
+
+      function getBal() {
+        var b = parseFloat(localStorage.getItem('jsw_bal') || 0);
+        return isNaN(b) ? 0.00 : b;
+      }
+
+      function updateBal() {
+        d.getElementById('vipBal').textContent = '$' + getBal().toFixed(2);
+      }
+      updateBal();
+
+      /* -------------------------------------------------------------
+         ভিআইপি হিস্ট্রি হ্যান্ডলার (Local & Firebase)
+         ------------------------------------------------------------- */
+      function getLocalVipReqs() {
+        try {
+          return JSON.parse(localStorage.getItem('vip_history_' + uid) || '[]');
+        } catch(e) { return []; }
+      }
+
+      function saveLocalVip(item) {
+        var list = getLocalVipReqs();
+        list.unshift(item);
+        if (list.length > 20) list = list.slice(0, 20);
+        localStorage.setItem('vip_history_' + uid, JSON.stringify(list));
+        renderVipHistoryHTML(list);
+      }
+
+      function renderVipHistoryHTML(list) {
+        var box = d.getElementById('vipHistoryList');
+        if (!list || !list.length) {
+          box.innerHTML = '<div class="empty-hist">এখনও কোনো ভিআইপি রিকোয়েস্ট নেই!</div>';
+          return;
+        }
+
+        box.innerHTML = list.map(function (x) {
+          return '<div class="hist-item">' +
+            '<div class="hist-left">' +
+              '<b>' + x.plan + ' ($' + Number(x.price || 0).toFixed(2) + ')</b>' +
+              '<small>' + (x.dateStr || 'আজ') + '</small>' +
+            '</div>' +
+            '<span class="hist-status ' + (x.status || 'Pending') + '">' + (x.status || 'Pending') + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      renderVipHistoryHTML(getLocalVipReqs());
+
+      /* -------------------------------------------------------------
+         প্যাকেজ ক্রয় ও রিকোয়েস্ট সাবমিট
+         ------------------------------------------------------------- */
+      d.querySelectorAll('.buy-plan-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var planName = btn.getAttribute('data-plan');
+          var planPrice = parseFloat(btn.getAttribute('data-price'));
+          var curBal = getBal();
+
+          // ব্যালেন্স পর্যাপ্ত কি না চেক
+          if (curBal < planPrice) {
+            toast('পর্যাপ্ত ব্যালেন্স নেই! ডিপোজিট করে ব্যালেন্স যোগ করুন।');
+            setTimeout(function () {
+              window.location.href = 'deposit.html';
+            }, 1200);
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = 'প্রসেসিং...';
+
+          var now = new Date();
+          var dateFormatted = now.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+          var reqData = {
+            uid: String(uid),
+            plan: planName,
+            price: planPrice,
+            status: 'Pending',
+            dateStr: dateFormatted,
+            timestamp: Date.now()
+          };
+
+          // ১. ব্যালেন্স থেকে মূল্য কর্তন
+          var updatedBal = curBal - planPrice;
+          localStorage.setItem('jsw_bal', JSON.stringify(updatedBal));
+          updateBal();
+
+          // ২. লোকাল হিস্ট্রিতে সেভ
+          saveLocalVip(reqData);
+
+          // ৩. firebase-config.js এর window.FB.saveVipRequest দিয়ে ফায়ারবেসে সেভ
+          if (window.FB && window.FB.saveVipRequest) {
+            window.FB.saveVipRequest({
+              uid: String(uid),
+              plan: planName,
+              price: planPrice
+            }).then(function (success) {
+              if (success) {
+                // ইউজার ব্যালেন্স ফায়ারবেসেও আপডেট করা
+                if (window.firebase && firebase.apps.length) {
+                  firebase.firestore().collection('users').doc(String(uid)).update({
+                    balance: firebase.firestore.FieldValue.increment(-planPrice)
+                  }).catch(function(){});
+                }
+                toast('প্যাকেজ রিকোয়েস্ট সফল হয়েছে! অ্যাডমিন যাচাই করবেন।');
+              } else {
+                toast('রিকোয়েস্ট সংরক্ষিত হয়েছে (অফলাইন)');
+              }
+            }).catch(function () {
+              toast('রিকোয়েস্ট সফল হয়েছে!');
+            }).finally(function () {
+              btn.disabled = false;
+              btn.textContent = 'প্যাকেজটি অ্যাক্টিভ করুন';
+            });
+          } else {
+            toast('রিকোয়েস্ট সফল হয়েছে!');
+            btn.disabled = false;
+            btn.textContent = 'প্যাকেজটি অ্যাক্টিভ করুন';
+          }
+        });
+      });
+
+      /* -------------------------------------------------------------
+         ফায়ারবেস থেকে লাইভ VIP স্ট্যাটাস ও হিস্ট্রি সিঙ্ক
+         ------------------------------------------------------------- */
+      function listenFirebaseVip() {
+        if (!(window.firebase && firebase.apps.length && uid)) return;
+
+        try {
+          var db = firebase.firestore();
+
+          // ইউজারের আসল VIP স্ট্যাটাস মনিটর
+          db.collection('users').doc(String(uid)).onSnapshot(function (doc) {
+            if (doc.exists) {
+              var u = doc.data();
+              if (u.vipPlan) {
+                d.getElementById('currentVipTitle').textContent = u.vipPlan;
+                d.getElementById('vipStatusBadge').textContent = 'VIP Member 👑';
+              }
+              if (typeof u.balance === 'number') {
+                localStorage.setItem('jsw_bal', JSON.stringify(u.balance));
+                updateBal();
+              }
+            }
+          });
+
+          // ভিআইপি রিকোয়েস্ট হিস্ট্রি মনিটর (No Composite Index)
+          db.collection('vip_requests')
+            .where('uid', '==', String(uid))
+            .onSnapshot(function (snap) {
+              if (snap.empty) return;
+
+              var list = [];
+              snap.forEach(function (doc) {
+                var d = doc.data();
+                var dTime = d.dateStr || (d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'আজ');
+                var ts = (d.createdAt && d.createdAt.toMillis) ? d.createdAt.toMillis() : (d.timestamp || 0);
+                list.push({
+                  plan: d.plan,
+                  price: d.price,
+                  status: d.status || 'Pending',
+                  dateStr: dTime,
+                  timestamp: ts
+                });
+              });
+
+              list.sort(function (a, b) { return b.timestamp - a.timestamp; });
+              localStorage.setItem('vip_history_' + uid, JSON.stringify(list));
+              renderVipHistoryHTML(list);
+            });
+
+        } catch(e) {}
+      }
+
+      setTimeout(listenFirebaseVip, 500);
+
+    })();
+  </script>
+</body>
+</html>
