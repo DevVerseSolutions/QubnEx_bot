@@ -204,88 +204,91 @@
     }
 
     /* ========================================================
-       নতুন: অ্যাকাউন্ট অ্যাক্টিভেশন ও রেফার টাস্ক কার্ড 
+       স্ক্রিনশটের হুবহু চিকন ও স্লিম পিল ব্যানার (Slim Pill Banner)
        ======================================================== */
-    .activation-card {
-      background: #ffffff;
-      border: 1.5px dashed #ff4040;
-      border-radius: 18px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      position: relative;
+    .req-pill-banner {
+      background: #fff5f8;
+      border: 1.2px solid #fbcfe8;
+      border-radius: 40px;
+      padding: 6px 14px 7px;
+      text-align: center;
+      margin: 0 auto 14px;
+      max-width: 330px;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.04);
+      transition: all 0.3s ease;
     }
-    .activation-card.unlocked {
-      border: 1.5px solid #00c878;
+    .req-pill-banner.unlocked {
       background: #f0fdf4;
+      border-color: #86efac;
+      box-shadow: 0 2px 8px rgba(0, 200, 120, 0.05);
     }
-    .act-head {
+
+    .req-pill-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-    .act-head b {
-      font-size: 13.5px;
+      justify-content: center;
+      gap: 5px;
+      color: #e11d48;
+      font-size: 12.5px;
       font-weight: 800;
-      color: #111;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
     }
-    .act-badge {
-      font-size: 11px;
+    .req-pill-top .info-ic {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e11d48;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 9.5px;
       font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 8px;
-    }
-    .act-badge.locked { background: #fee2e2; color: #b90000; }
-    .act-badge.active { background: #dcfce7; color: #15803d; }
-    
-    .act-desc {
-      font-size: 12px;
-      color: #555;
-      line-height: 1.4;
-      margin-bottom: 8px;
+      font-family: serif;
+      font-style: italic;
+      line-height: 1;
+      flex: none;
     }
 
-    /* রেফার প্রগ্রেস বার */
-    .ref-progress-wrap {
-      width: 100%;
-      height: 7px;
-      background: #fee2e2;
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 8px;
+    .req-pill-banner.unlocked .req-pill-top {
+      color: #15803d;
     }
-    .ref-progress-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #ff4a4a, #b90000);
-      border-radius: 8px;
-      transition: width .3s ease;
-    }
-    .activation-card.unlocked .ref-progress-bar {
-      background: #00c878;
+    .req-pill-banner.unlocked .req-pill-top .info-ic {
+      background: #15803d;
+      font-family: system-ui;
+      font-style: normal;
     }
 
-    .act-foot {
+    .req-pill-bottom {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
       font-weight: 700;
-      color: #444;
+      color: #334155;
+      line-height: 1;
     }
-    .act-btn {
-      background: #ffe3e3;
-      color: #b90000;
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    .count-card {
+      background: #ffffff;
+      padding: 0 7px;
+      height: 20px;
+      line-height: 20px;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.07);
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #1e293b;
+      border: 1px solid #f1f5f9;
+      min-width: 22px;
+      display: inline-block;
+      text-align: center;
+    }
+    .slash-target {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #334155;
     }
 
     /* Form Inputs */
@@ -553,24 +556,18 @@
         </div>
       </div>
 
-      <!-- একাউন্ট অ্যাক্টিভেশন / রেফার টাস্ক কার্ড -->
-      <div class="activation-card" id="actCard">
-        <div class="act-head">
-          <b id="actTitle">
-            <span id="actIcon">🔒</span>
-            <span>অ্যাকাউন্ট অ্যাক্টিভেশন টাস্ক</span>
-          </b>
-          <span class="act-badge locked" id="actBadge">Inactive</span>
+      <!-- ========================================================
+           আপনার স্ক্রিনশটের হুবহু চিকন ও স্লিম পিল ব্যানার 
+           ======================================================== -->
+      <div class="req-pill-banner" id="refReqCard">
+        <div class="req-pill-top">
+          <span class="info-ic" id="reqPillIcon">i</span>
+          <span id="reqPillTitle">শর্ত: অ্যাক্টিভ রেফার কমপ্লিট করুন</span>
         </div>
-        <div class="act-desc" id="actDesc">
-          উইথড্র চালু করতে কমপক্ষে <b id="reqRefsNum">৫</b> জন বন্ধুকে রেফার সম্পন্ন করুন।
-        </div>
-        <div class="ref-progress-wrap">
-          <div class="ref-progress-bar" id="refProgressBar"></div>
-        </div>
-        <div class="act-foot">
-          <span id="refProgressText">০ / ৫ রেফার সম্পন্ন</span>
-          <a href="referral.html" class="act-btn">রেফার করুন ›</a>
+        <div class="req-pill-bottom">
+          <span>আপনার অ্যাক্টিভ রেফার:</span>
+          <span class="count-card" id="myRefCountDisplay">0</span>
+          <span class="slash-target">/ <span id="reqRefsNum">2</span></span>
         </div>
       </div>
 
@@ -638,7 +635,7 @@
       'use strict';
 
       var d = document;
-      var REQUIRED_REFS = 5;       // উইথড্র আনলক করার প্রয়োজনীয় রেফার সংখ্যা (আপনার ইচ্ছা অনুযায়ী পরিবর্তন করতে পারবেন)
+      var REQUIRED_REFS = 2;       // আপনার স্ক্রিনশট অনুযায়ী ২ টি রেফার প্রয়োজন
       var WITHDRAW_FEE_PCT = 5;     // উইথড্র ফি ৫%
 
       var toastEl = d.getElementById('toast');
@@ -712,46 +709,39 @@
       updateBal();
 
       /* -------------------------------------------------------------
-         ৩. রেফার টাস্ক ভেরিফিকেশন ও অ্যাকাউন্ট অ্যাক্টিভেশন
+         ৩. স্লিম পিল ব্যানার আপডেট
          ------------------------------------------------------------- */
-      var isAccountActive = false;
+      var canWithdraw = false;
       var myReferralsCount = 0;
 
-      function updateActivationUI(refCount) {
+      function updateRequirementUI(refCount) {
         myReferralsCount = refCount || 0;
-        var actCard = d.getElementById('actCard');
-        var actBadge = d.getElementById('actBadge');
-        var actIcon = d.getElementById('actIcon');
-        var actDesc = d.getElementById('actDesc');
-        var progressBar = d.getElementById('refProgressBar');
-        var progressText = d.getElementById('refProgressText');
+        var card = d.getElementById('refReqCard');
+        var pillTitle = d.getElementById('reqPillTitle');
+        var pillIcon = d.getElementById('reqPillIcon');
+        var myCountEl = d.getElementById('myRefCountDisplay');
+        var reqRefsEl = d.getElementById('reqRefsNum');
 
-        var pct = Math.min(100, Math.round((myReferralsCount / REQUIRED_REFS) * 100));
-        progressBar.style.width = pct + '%';
-        progressText.textContent = myReferralsCount + ' / ' + REQUIRED_REFS + ' রেফার সম্পন্ন';
+        myCountEl.textContent = myReferralsCount;
+        reqRefsEl.textContent = REQUIRED_REFS;
 
         if (myReferralsCount >= REQUIRED_REFS) {
-          isAccountActive = true;
-          actCard.classList.add('unlocked');
-          actBadge.className = 'act-badge active';
-          actBadge.textContent = 'Active ✅';
-          actIcon.textContent = '🔓';
-          actDesc.innerHTML = '<span style="color:#15803d; font-weight:800;">অভিনন্দন! আপনার অ্যাকাউন্ট অ্যাক্টিভ এবং উইথড্র আনলক রয়েছে।</span>';
+          canWithdraw = true;
+          card.classList.add('unlocked');
+          pillIcon.textContent = '✓';
+          pillTitle.textContent = 'উইথড্র শর্ত পূরণ হয়েছে!';
         } else {
-          isAccountActive = false;
-          actCard.classList.remove('unlocked');
-          actBadge.className = 'act-badge locked';
-          actBadge.textContent = 'Inactive';
-          actIcon.textContent = '🔒';
-          actDesc.innerHTML = 'উইথড্র চালু করতে কমপক্ষে <b>' + REQUIRED_REFS + '</b> জন বন্ধুকে রেফার সম্পন্ন করুন।';
+          canWithdraw = false;
+          card.classList.remove('unlocked');
+          pillIcon.textContent = 'i';
+          pillTitle.textContent = 'শর্ত: অ্যাক্টিভ রেফার কমপ্লিট করুন';
         }
       }
 
-      d.getElementById('reqRefsNum').textContent = REQUIRED_REFS;
-      updateActivationUI(0); // প্রাথমিক
+      updateRequirementUI(0); // প্রারম্ভিক
 
       /* -------------------------------------------------------------
-         ৪. মেথড সুইচিং ও উইথড্র ফি ক্যালকুলেটর
+         ৪. মেথড সুইচিং ও ফি ক্যালকুলেটর
          ------------------------------------------------------------- */
       var currentMethod = 'bKash';
       var currentRate = 125;
@@ -818,7 +808,7 @@
         });
       });
 
-      // All Balance / Max বাটন
+      // All Balance বাটন
       d.getElementById('maxChip').addEventListener('click', function () {
         var bal = getBal();
         amtInput.value = bal > 0 ? bal.toFixed(2) : '0.00';
@@ -828,7 +818,7 @@
       calculateFeesAndNet();
 
       /* -------------------------------------------------------------
-         ৫. উইথড্র হিস্ট্রি হ্যান্ডলার (লোকাল ও ফায়ারবেস)
+         ৫. উইথড্র হিস্ট্রি হ্যান্ডলার (Local & Firebase)
          ------------------------------------------------------------- */
       function getLocalWithHistory() {
         try {
@@ -865,15 +855,14 @@
       renderHistoryHTML(getLocalWithHistory());
 
       /* -------------------------------------------------------------
-         ৬. উইথড্র রিকোয়েস্ট সাবমিট (রেফার চেক ও ফি সহ)
+         ৬. উইথড্র রিকোয়েস্ট সাবমিট (শর্ত যাচাই সহ)
          ------------------------------------------------------------- */
-      var submitBtn = d.getElementById('submitDepBtn') || d.getElementById('submitWithBtn');
+      var submitBtn = d.getElementById('submitWithBtn');
 
       submitBtn.addEventListener('click', function () {
-        // ১. অ্যাকাউন্ট অ্যাক্টিভ কি না যাচাই
-        if (!isAccountActive) {
+        if (!canWithdraw) {
           var remaining = REQUIRED_REFS - myReferralsCount;
-          toast('উইথড্র করতে আরও ' + remaining + ' টি রেফার সম্পন্ন করুন!');
+          toast('উইথড্র করতে আরও ' + remaining + ' টি অ্যাক্টিভ রেফার কমপ্লিট করুন!');
           return;
         }
 
@@ -890,7 +879,7 @@
           return;
         }
         if (!account) {
-          toast('পেমেন্ট রিসিভ করার একাউন্ট নাম্বার বা আইডি দিন!');
+          toast('পেমেন্ট নেওয়ার একাউন্ট নাম্বার বা আইডি দিন!');
           return;
         }
 
@@ -915,15 +904,12 @@
           timestamp: Date.now()
         };
 
-        // সাথে সাথে ব্যালেন্স কাটা ও লোকাল মেমোরি আপডেট
         var updatedBal = currentBal - amount;
         localStorage.setItem('jsw_bal', JSON.stringify(updatedBal));
         updateBal();
 
-        // লোকাল হিস্ট্রিতে সেভ
         saveLocalWith(newWithData);
 
-        // ফায়ারবেসে সেভ ও ব্যালেন্স কাটা
         if (window.firebase && firebase.apps.length) {
           try {
             var db = firebase.firestore();
@@ -959,7 +945,7 @@
       });
 
       /* -------------------------------------------------------------
-         ৭. ফায়ারবেস থেকে লাইভ রেফার সংখ্যা ও হিস্ট্রি সিঙ্ক
+         ৭. ফায়ারবেস থেকে লাইভ রেফার ও হিস্ট্রি সিঙ্ক
          ------------------------------------------------------------- */
       function listenFirebaseData() {
         if (!(window.firebase && firebase.apps.length && uid)) return;
@@ -967,12 +953,11 @@
         try {
           var db = firebase.firestore();
 
-          // ইউজারের রেফার সংখ্যা লাইভ মনিটর করা
           db.collection('users').doc(String(uid)).onSnapshot(function (doc) {
             if (doc.exists) {
               var uData = doc.data();
               var rCount = uData.referralsCount || 0;
-              updateActivationUI(rCount);
+              updateRequirementUI(rCount);
 
               if (typeof uData.balance === 'number') {
                 localStorage.setItem('jsw_bal', JSON.stringify(uData.balance));
@@ -981,7 +966,6 @@
             }
           });
 
-          // উইথড্র হিস্ট্রি লাইভ মনিটর করা
           db.collection('withdrawals')
             .where('uid', '==', String(uid))
             .onSnapshot(function (snap) {

@@ -57,7 +57,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:16p
 /* ===== stats & referral ===== */
 .card{background:linear-gradient(180deg,#fff 0,#ffeded 100%);border:1px solid #fff;border-radius:20px;box-shadow:0 7px 16px rgba(255,23,23,.18),inset 0 2px 3px #fff,inset 0 -4px 8px rgba(255,23,23,.07)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;margin-top:10px}
-.stat{padding:12px 4px 10px;text-align:center}
+.stat{padding:12px 4px 10px;text-align:center;display:block;transition:transform .15s}
+.stat:active{transform:scale(.95)}
 .stat .ico{width:38px;height:38px;margin:0 auto 4px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
 .stat .ico svg{width:100%;height:100%}
 .stat b{font-size:clamp(19px,5.6vw,24px);font-weight:800;line-height:1.1;display:block}
@@ -109,7 +110,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:16p
 .tk-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .35s,transform .35s}
 .tk-t.sw{opacity:0;transform:translateY(8px)}
 
-/* ===== bottom nav ===== */
+/* ===== bottom nav (Profile সহ আপডেট করা) ===== */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;pointer-events:none}
 nav .bar{pointer-events:auto;width:calc(100% - 20px);max-width:444px;margin-bottom:10px;display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(#fff,#ffe9e9);border-radius:24px 24px 26px 26px;border:1px solid #fff;box-shadow:0 -6px 18px rgba(255,23,23,.16),0 4px 14px rgba(255,23,23,.12);padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:clamp(12px,3.6vw,14px);color:#1a1a1a;padding:4px 0;position:relative}
@@ -117,7 +118,7 @@ nav a svg{width:30px;height:30px}
 nav a.act{color:var(--red)}
 nav a.act:after{content:"";position:absolute;bottom:-8px;width:84%;height:4px;border-radius:3px;background:var(--red)}
 
-/* ===== drawer (new design) ===== */
+/* ===== drawer ===== */
 .ov{position:fixed;inset:0;background:rgba(40,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .ov.show{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;z-index:50;display:flex;flex-direction:column;background:linear-gradient(170deg,#fff 0,#fff5f5 55%,#ffe3e3 100%);transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:10px 0 30px rgba(120,0,0,.25);border-radius:0 28px 28px 0;overflow:hidden}
@@ -213,10 +214,23 @@ nav a.act:after{content:"";position:absolute;bottom:-8px;width:84%;height:4px;bo
   <div class="giftbig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="12" rx="2" fill="url(#gR)"/><rect x="2" y="6.5" width="20" height="5" rx="1.8" fill="#ff5a5a" stroke="#a30000" stroke-width=".5"/><rect x="10.3" y="6.5" width="3.4" height="15.5" fill="#ffd5d5"/><path d="M12 6.5C9 6.5 6.5 5.5 7 3.5s3.8-.8 5 3z" fill="#ffd5d5" stroke="#a30000" stroke-width=".5"/><path d="M12 6.5C15 6.5 17.5 5.5 17 3.5s-3.8-.8-5 3z" fill="#ffd5d5" stroke="#a30000" stroke-width=".5"/><rect x="3.8" y="11.2" width="5" height="2" rx="1" fill="#fff" opacity=".28"/></svg></div>
 </section>
 
+<!-- ===== stats (ক্লিকযোগ্য ও লাইভ সিঙ্ক সহ) ===== -->
 <section class="stats">
-  <div class="card stat"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="16" rx="4" fill="url(#gR)"/><path d="M4 5.5C4 3.5 5.5 2.5 7.5 2.5H16l-2 3z" fill="url(#gR)" opacity=".75"/><rect x="3.5" y="6.5" width="17" height="3" rx="1.5" fill="#fff" opacity=".28"/><rect x="14" y="11" width="9" height="6.5" rx="3.2" fill="#000" opacity=".2"/><circle cx="17.5" cy="14.2" r="1.4" fill="#fff"/></svg></div><b id="balv" class="balv">$0.00</b><small>Total Balance</small></div>
-  <div class="card stat"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.8 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gG)" opacity=".8"/><path d="M15.2 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gG)" opacity=".8"/><circle cx="4.8" cy="10.2" r="2.5" fill="url(#gG)" opacity=".8"/><circle cx="19.2" cy="10.2" r="2.5" fill="url(#gG)" opacity=".8"/><path d="M5.5 21.5c0-4.6 2.7-7.4 6.5-7.4s6.5 2.8 6.5 7.4z" fill="url(#gG)"/><circle cx="12" cy="7.4" r="3.7" fill="url(#gG)"/><ellipse cx="10.5" cy="5.8" rx="1.6" ry="1" fill="#fff" opacity=".35"/></svg></div><b id="totalRefs">0</b><small>Total Referral</small></div>
-  <div class="card stat"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#gY)" stroke="#b97800" stroke-width="1"/><path d="M12 5.2l1.9 4.2 4.6.5-3.4 3.1 1 4.5L12 15l-4.1 2.5 1-4.5-3.4-3.1 4.6-.5z" fill="#fff6c8" stroke="#b97800" stroke-width=".6" stroke-linejoin="round"/></svg></div><b id="userRank">#1</b><small class="r">Your Rank</small></div>
+  <a class="card stat" href="withdraw.html">
+    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="16" rx="4" fill="url(#gR)"/><path d="M4 5.5C4 3.5 5.5 2.5 7.5 2.5H16l-2 3z" fill="url(#gR)" opacity=".75"/><rect x="3.5" y="6.5" width="17" height="3" rx="1.5" fill="#fff" opacity=".28"/><rect x="14" y="11" width="9" height="6.5" rx="3.2" fill="#000" opacity=".2"/><circle cx="17.5" cy="14.2" r="1.4" fill="#fff"/></svg></div>
+    <b id="balv" class="balv">$0.00</b>
+    <small>Total Balance</small>
+  </a>
+  <a class="card stat" href="my-team.html">
+    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.8 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gG)" opacity=".8"/><path d="M15.2 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gG)" opacity=".8"/><circle cx="4.8" cy="10.2" r="2.5" fill="url(#gG)" opacity=".8"/><circle cx="19.2" cy="10.2" r="2.5" fill="url(#gG)" opacity=".8"/><path d="M5.5 21.5c0-4.6 2.7-7.4 6.5-7.4s6.5 2.8 6.5 7.4z" fill="url(#gG)"/><circle cx="12" cy="7.4" r="3.7" fill="url(#gG)"/><ellipse cx="10.5" cy="5.8" rx="1.6" ry="1" fill="#fff" opacity=".35"/></svg></div>
+    <b id="totalRefs">0</b>
+    <small>Total Referral</small>
+  </a>
+  <a class="card stat" href="rank.html">
+    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#gY)" stroke="#b97800" stroke-width="1"/><path d="M12 5.2l1.9 4.2 4.6.5-3.4 3.1 1 4.5L12 15l-4.1 2.5 1-4.5-3.4-3.1 4.6-.5z" fill="#fff6c8" stroke="#b97800" stroke-width=".6" stroke-linejoin="round"/></svg></div>
+    <b id="userRank">#1</b>
+    <small class="r">Your Rank</small>
+  </a>
 </section>
 
 <section class="card ref">
@@ -228,7 +242,7 @@ nav a.act:after{content:"";position:absolute;bottom:-8px;width:84%;height:4px;bo
 <section class="grid">
   <a class="card feat" href="deposit.html"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="16" rx="4" fill="url(#gR)"/><path d="M4 5.5C4 3.5 5.5 2.5 7.5 2.5H16l-2 3z" fill="url(#gR)" opacity=".75"/><rect x="3.5" y="6.5" width="17" height="3" rx="1.5" fill="#fff" opacity=".28"/><rect x="14" y="11" width="9" height="6.5" rx="3.2" fill="#000" opacity=".2"/><circle cx="17.5" cy="14.2" r="1.4" fill="#fff"/></svg></span><b>Deposit</b></a>
   <a class="card feat" href="withdraw.html"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="16" rx="4" fill="url(#gG)"/><path d="M4 5.5C4 3.5 5.5 2.5 7.5 2.5H16l-2 3z" fill="url(#gG)" opacity=".75"/><rect x="3.5" y="6.5" width="17" height="3" rx="1.5" fill="#fff" opacity=".28"/><rect x="14" y="11" width="9" height="6.5" rx="3.2" fill="#000" opacity=".2"/><circle cx="17.5" cy="14.2" r="1.4" fill="#fff"/></svg></span><b>Withdraw</b></a>
-  <a class="card feat" href="referral.html"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.8 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gR)" opacity=".8"/><path d="M15.2 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gR)" opacity=".8"/><circle cx="4.8" cy="10.2" r="2.5" fill="url(#gR)" opacity=".8"/><circle cx="19.2" cy="10.2" r="2.5" fill="url(#gR)" opacity=".8"/><path d="M5.5 21.5c0-4.6 2.7-7.4 6.5-7.4s6.5 2.8 6.5 7.4z" fill="url(#gR)"/><circle cx="12" cy="7.4" r="3.7" fill="url(#gR)"/><ellipse cx="10.5" cy="5.8" rx="1.6" ry="1" fill="#fff" opacity=".35"/></svg></span><b>Referral</b></a>
+  <a class="card feat" href="referral.html"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.8 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gR)" opacity=".8"/><path d="M15.2 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gR)" opacity=".8"/><circle cx="4.8" cy="10.2" r="2.5" fill="url(#gR)" opacity=".8"/><circle cx="19.2" cy="10.2" r="2.5" fill="url(#gR)" opacity=".8"/><path d="M5.5 21.5c0-4.6 2.7-7.4 6.5-7.4s6.5 2.8 6.5 7.4z" fill="url(#gR)"/><circle cx="12" cy="7.4" r="3.7" fill="url(#gG)"/><ellipse cx="10.5" cy="5.8" rx="1.6" ry="1" fill="#fff" opacity=".35"/></svg></span><b>Referral</b></a>
   <a class="card feat" href="lucky-spin.html"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12L12.00 2.00A10 10 0 0 1 20.66 7.00z" fill="#ff4d4d"/><path d="M12 12L20.66 7.00A10 10 0 0 1 20.66 17.00z" fill="#ffd23f"/><path d="M12 12L20.66 17.00A10 10 0 0 1 12.00 22.00z" fill="#3ec1ff"/><path d="M12 12L12.00 22.00A10 10 0 0 1 3.34 17.00z" fill="#b6e04a"/><path d="M12 12L3.34 17.00A10 10 0 0 1 3.34 7.00z" fill="#ff8a1f"/><path d="M12 12L3.34 7.00A10 10 0 0 1 12.00 2.00z" fill="#b36bff"/><circle cx="12" cy="12" r="10.4" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#e09a00"/></svg></span><b>Lucky Spin</b></a>
   <a class="card feat" href="gift-code.html"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="12" rx="2" fill="url(#gR)"/><rect x="2" y="6.5" width="20" height="5" rx="1.8" fill="#ff5a5a" stroke="#a30000" stroke-width=".5"/><rect x="10.3" y="6.5" width="3.4" height="15.5" fill="#ffd5d5"/><path d="M12 6.5C9 6.5 6.5 5.5 7 3.5s3.8-.8 5 3z" fill="#ffd5d5" stroke="#a30000" stroke-width=".5"/><path d="M12 6.5C15 6.5 17.5 5.5 17 3.5s-3.8-.8-5 3z" fill="#ffd5d5" stroke="#a30000" stroke-width=".5"/><rect x="3.8" y="11.2" width="5" height="2" rx="1" fill="#fff" opacity=".28"/></svg></span><b>Gift Code</b></a>
   <a class="card feat" href="my-team.html"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.8 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gB)" opacity=".8"/><path d="M15.2 19.5c.3-3 2-4.8 4-4.8s3.7 1.8 4 4.8z" fill="url(#gB)" opacity=".8"/><circle cx="4.8" cy="10.2" r="2.5" fill="url(#gB)" opacity=".8"/><circle cx="19.2" cy="10.2" r="2.5" fill="url(#gB)" opacity=".8"/><path d="M5.5 21.5c0-4.6 2.7-7.4 6.5-7.4s6.5 2.8 6.5 7.4z" fill="url(#gB)"/><circle cx="12" cy="7.4" r="3.7" fill="url(#gB)"/><ellipse cx="10.5" cy="5.8" rx="1.6" ry="1" fill="#fff" opacity=".35"/></svg></span><b class="r">My Team</b></a>
@@ -248,11 +262,12 @@ nav a.act:after{content:"";position:absolute;bottom:-8px;width:84%;height:4px;bo
 <div class="card ticker"><span class="tk-dot"></span><span class="tk-l">LIVE</span><span class="tk-t" id="tkT">@rahim just withdrew $20.00</span></div>
 </div>
 
+<!-- ===== bottom nav (Profile অপশন সহ আপডেট করা) ===== -->
 <nav><div class="bar">
   <a href="home.html" class="act"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4L1.8 11.2c-.6.5-.2 1.4.5 1.4H4V21a1 1 0 0 0 1 1h4.6v-6h4.8v6H19a1 1 0 0 0 1-1v-8.4h1.7c.7 0 1.1-.9.5-1.4z"/></svg><span>Home</span></a>
   <a href="channel.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.1c.3-.9-.5-1.6-1.4-1.3L2.6 9c-.9.4-.9 1.6 0 1.9l4.7 1.6 2 6.4c.2.7 1.1.9 1.6.4l2.5-2.6 4.6 3.4c.7.5 1.6.1 1.8-.7z"/><path d="M7.3 12.5l9.5-6.3-6.6 7.7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span>Channel</span></a>
   <a href="rank.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M5 5H2v2a4 4 0 0 0 4 4h.3A6.5 6.5 0 0 1 5 7zm14 0h3v2a4 4 0 0 1-4 4h-.3A6.5 6.5 0 0 0 19 7z"/><path d="M11 13.6h2V17h3v3.4H8V17h3z"/></svg><span>Rank</span></a>
-  <a href="help.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M12 10.8v6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.6" fill="#fff"/></svg><span>Help</span></a>
+  <a href="profile.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21h19.2v-1.8c0-3.2-6.4-4.8-9.6-4.8z"/></svg><span>Profile</span></a>
 </div></nav>
 
 <div class="ov" id="ov"></div>
@@ -269,7 +284,7 @@ nav a.act:after{content:"";position:absolute;bottom:-8px;width:84%;height:4px;bo
     <a class="dr-link" href="home.html"><span class="dr-ic" style="background:linear-gradient(145deg,#ff6a6a,#b90000)"><svg viewBox="0 0 24 24"><path d="M3 11l9-7.5 9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></span><span>Home</span><i>›</i></a>
     <a class="dr-link" href="channel.html"><span class="dr-ic" style="background:linear-gradient(145deg,#4aa8ff,#0a62c9)"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.5L11 20l3-4.5 5 3.5z"/><path d="M9 13.5L21 4"/></svg></span><span>Channel</span><i>›</i></a>
     <a class="dr-link" href="rank.html"><span class="dr-ic" style="background:linear-gradient(145deg,#ffd45a,#e09a00)"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span>Rank</span><i>›</i></a>
-    <a class="dr-link" href="help.html"><span class="dr-ic" style="background:linear-gradient(145deg,#9b7bff,#5a2ccc)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.8"/><path d="M12 17.2v.1"/></svg></span><span>Help</span><i>›</i></a>
+    <a class="dr-link" href="profile.html"><span class="dr-ic" style="background:linear-gradient(145deg,#9b7bff,#5a2ccc)"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21h19.2v-1.8c0-3.2-6.4-4.8-9.6-4.8z"/></svg></span><span>Profile</span><i>›</i></a>
 
     <div class="dr-sec">Wallet</div>
     <a class="dr-link" href="deposit.html"><span class="dr-ic" style="background:linear-gradient(145deg,#ff6a6a,#b90000)"><svg viewBox="0 0 24 24"><path d="M12 4v13M6 12l6 6 6-6"/><path d="M5 21h14"/></svg></span><span>Deposit</span><i>›</i></a>
@@ -395,13 +410,11 @@ function loadAndRenderUser(){
   var tg = window.Telegram && window.Telegram.WebApp;
   var tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   
-  // মেমোরি / লোকাল স্টোরেজ থেকে ডাটা নেওয়া (index.html যা সেভ করেছিল)
   var localUser = {};
   try {
     localUser = JSON.parse(localStorage.getItem('user_session') || '{}');
   } catch(e){}
 
-  // ইউজারের নাম নির্ধারণ
   var firstName = (tgUser && tgUser.first_name) || localUser.firstName || '';
   var lastName = (tgUser && tgUser.last_name) || localUser.lastName || '';
   var username = (tgUser && tgUser.username) || localUser.username || '';
@@ -411,25 +424,23 @@ function loadAndRenderUser(){
   if(!fullName && username) fullName = '@' + username;
   if(!fullName) fullName = 'User';
 
-  // ৬ সংখ্যার বট আইডি কোড
   var botCode = localUser.userCode || localStorage.getItem('user_bot_code') || (tgUser ? String(tgUser.id) : '—');
 
-  // ইউজারের নাম এবং আইডি স্ক্রিনে বসানো
   var unameFormatted = username ? '  ·  @' + username : '';
   $('#uName').textContent = fullName;
   $('#uId').textContent = 'ID: ' + botCode + unameFormatted;
   $('#drName').textContent = fullName;
   $('#drId').textContent = 'ID: ' + botCode + unameFormatted;
 
-  // রেফারেল লিংক সেটআপ
-  var botUsername = 'je_suis_water_bot'; // আপনার টেলিগ্রাম বটের ইউজারনেম
+  // রেফারেল লিংক
+  var botUsername = 'je_suis_water_bot';
   var refUrl = 'https://t.me/' + botUsername + '?start=' + botCode;
   var refText = $('#refLinkText');
   var refBtn = $('#refCopyBtn');
   if(refText) refText.textContent = refUrl;
   if(refBtn) refBtn.setAttribute('data-copy', refUrl);
 
-  // ইউজারের প্রোফাইল পিকচার (ক্যাশ করা ফোন মেমোরি থেকে অথবা লাইভ লিঙ্ক)
+  // ক্যাশ করা বা লাইভ প্রোফাইল পিকচার
   var cachedPhoto = localStorage.getItem('cached_user_photo') || photoUrl;
   if(cachedPhoto){
     var avImg = $('#avImg');
@@ -445,24 +456,51 @@ function loadAndRenderUser(){
     }
   }
 
-  // ফায়ারবেস থেকে লাইভ ব্যালেন্স ও রেফার সংখ্যা আনা
+  // ফায়ারবেস থেকে লাইভ ব্যালেন্স, রেফারেল সংখ্যা ও আসল র‍্যাঙ্ক গণনা
   var uid = (tgUser && tgUser.id) || localUser.id || localStorage.getItem('qubnex_uid');
   if(window.firebase && firebase.apps.length && uid){
     try {
-      firebase.firestore().collection('users').doc(String(uid)).onSnapshot(function(doc){
+      var db = firebase.firestore();
+
+      // ১. ইউজারের ব্যালেন্স ও রেফার সংখ্যা
+      db.collection('users').doc(String(uid)).onSnapshot(function(doc){
         if(doc.exists){
           var data = doc.data();
           if(typeof data.balance === 'number') setBal(data.balance);
-          if(data.referralsCount !== undefined) {
-            var tr = $('#totalRefs');
-            if(tr) tr.textContent = data.referralsCount;
-          }
-          if(data.rank !== undefined) {
-            var ur = $('#userRank');
-            if(ur) ur.textContent = '#' + data.rank;
+          if(typeof data.referralsCount === 'number') {
+            $('#totalRefs').textContent = data.referralsCount;
           }
         }
       }, function(err){console.log(err);});
+
+      // ২. রেফার সংখ্যা আরও নিশ্চিতভাবে টিম থেকে লাইভ গণনা
+      db.collection('users').where('referredBy', 'in', [String(botCode), String(uid)]).onSnapshot(function(snap){
+        if(!snap.empty){
+          $('#totalRefs').textContent = snap.size;
+        }
+      }, function(e){});
+
+      // ৩. আসল র‍্যাঙ্ক গণনা (সব ইউজারদের ব্যালেন্স অনুযায়ী রিয়েল সর্টিং)
+      db.collection('users').onSnapshot(function(snapshot){
+        if(snapshot.empty) return;
+        var allUsers = [];
+        snapshot.forEach(function(d){
+          var u = d.data();
+          allUsers.push({
+            id: String(u.telegramId || d.id),
+            bal: typeof u.balance === 'number' ? u.balance : 0
+          });
+        });
+
+        allUsers.sort(function(a, b){ return b.bal - a.bal; });
+        var myPos = allUsers.findIndex(function(x){ return x.id === String(uid); });
+        if(myPos !== -1){
+          $('#userRank').textContent = '#' + (myPos + 1);
+        } else {
+          $('#userRank').textContent = '#1';
+        }
+      }, function(e){});
+
     } catch(e){}
   }
 }
